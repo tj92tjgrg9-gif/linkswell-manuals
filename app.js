@@ -338,7 +338,7 @@ function viewProduct(slug, params) {
         ${badge(p.line)}
         <h1>${esc(LINE_FULL[p.line])} for ${esc(p.title)}</h1>
         <div class="muted">${p.model ? `Model <span class="sku">${esc(p.model)}</span>` : ""}${c.headline ? ` · ${esc(c.headline)}` : ""}</div>
-        ${p.bb ? `<div class="bbsku big">Best Buy SKU <strong>${esc(p.bb)}</strong></div>` : ""}
+        ${bbBox(p.bb)}
         ${fit === null ? "" : fit
           ? `<div class="fitbox ok">✓ Fits ${esc(vehicleLabel(v))}</div>`
           : `<div class="fitbox no">✗ Not listed for ${esc(vehicleLabel(v))}</div>`}
@@ -380,6 +380,13 @@ function viewProduct(slug, params) {
   wireGallery(app());
 }
 
+// Best Buy SKU box on detail pages, with a link to the product at bestbuy.com.
+function bbBox(bb) {
+  if (!bb) return "";
+  const u = `https://www.bestbuy.com/site/${encodeURIComponent(bb)}.p?skuId=${encodeURIComponent(bb)}`;
+  return `<div class="bbsku big">Best Buy SKU <strong>${esc(bb)}</strong> · <a href="${u}" target="_blank" rel="noopener">View on Best Buy ↗</a></div>`;
+}
+
 function viewAccessory(sku, params) {
   const a = ACCESSORIES.find(x => x.sku === sku);
   if (!a) return viewNotFound();
@@ -396,7 +403,7 @@ function viewAccessory(sku, params) {
         <span class="lbadge" style="--line:var(--muted)">${a.required ? "Required for some installs" : "Accessory"}</span>
         <h1>${esc(a.name)}</h1>
         <div class="muted">Part <span class="sku">${esc(a.bbVpn || a.sku)}</span>${a.bbVpn ? ` <span class="small">(LinksWell's site: ${esc(a.sku)})</span>` : ""}</div>
-        ${a.bb ? `<div class="bbsku big">Best Buy SKU <strong>${esc(a.bb)}</strong></div>` : ""}
+        ${bbBox(a.bb)}
         <p>${esc(a.what)}</p>
         <div class="fits"><strong>Fits:</strong> ${esc(a.fits.length ? yearSpan(a.fits) : "Any vehicle")}</div>
         <div class="fits"><strong>Radios:</strong> ${esc(a.lines ? a.lines.map(id => lineOf(id).name).join(", ") + " only" : "T-Style radios (LinksWell doesn't list which generations)")}</div>
